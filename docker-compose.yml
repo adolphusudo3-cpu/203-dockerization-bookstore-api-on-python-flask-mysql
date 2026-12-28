@@ -1,0 +1,35 @@
+services:
+  database:
+    image: mysql:5.7
+    environment:
+      MYSQL_ROOT_PASSWORD: RootPassword_1
+      MYSQL_DATABASE: bookstore_db
+      MYSQL_USER: clarusway
+      MYSQL_PASSWORD: Clarusway_1
+    networks:
+      - bookstore_net
+    volumes:
+      - bookstore_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "clarusway", "-pClarusway_1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build: .
+    restart: always
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    networks:
+      - bookstore_net
+
+networks:
+  bookstore_net:
+    driver: bridge
+
+volumes:
+  bookstore_mysql_data:
